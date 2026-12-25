@@ -8,20 +8,27 @@
 )
 
 (defun roundcoordcv (lst w)
+  (setq
+    ind (car lst)
+    val (cdr lst)
+  )
   (if
     (or
-      (eq 10 (car lst))
-      (eq 11 (car lst))
-      (eq 13 (car lst)) ; 1 dim line
-      (eq 14 (car lst)) ; 2 dim line
-      (eq 40 (car lst))
+      (eq 10 ind)
+      (eq 11 ind)
+      (eq 13 ind) ; 1 dim line
+      (eq 14 ind) ; 2 dim line
+      (eq 40 ind)
     )
-    (if (listp (cdr lst))
+    (if (listp val)
       (cons
-        (car lst)
-        (mapcar '(lambda (x) (roundcoordv x w)) (cdr lst))
+        ind
+        (mapcar '(lambda (x) (roundcoordv x w)) val)
       )
-      (cons (car lst) (roundcoordv (cdr lst) w))
+      (cons
+        ind
+        (roundcoordv val w)
+      )
     )
     lst
   )
@@ -30,11 +37,13 @@
 (defun c:roundcoord (/ ss w cnt inent)
   (setq
     w (getreal "\nEnter the value to which the round: ")
-    ss (ssget)
+    ss (ssget '((0 . "LINE,LWPOLYLINE,TEXT,MTEXT,INSERT,POINT,CIRCLE,DIMENSION")))
     cnt 0
   )
-  (while (setq inent (entget (ssname ss cnt)))
+  
+  (while (setq innam (ssname ss cnt))
     (progn
+      (setq inent (entget innam))
       (entmod (mapcar '(lambda (x) (roundcoordcv x w)) inent))
       (setq cnt (1+ cnt))
     )
